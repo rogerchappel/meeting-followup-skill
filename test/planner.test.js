@@ -76,3 +76,34 @@ test('formats markdown output', () => {
   const plan = createFollowupPlan(fs.readFileSync('fixtures/customer-sync.md', 'utf8'));
   assert.match(formatPlan(plan, 'md'), /## CRM Note/);
 });
+
+test('renders standard CRM template by default and compact template on request', () => {
+  const notes = `# Sync *Q3*\n## Attendees\n- Sam\n## Decisions\n- Keep [scope] small\n## Actions\n- Sam: send recap due tomorrow`;
+  const standard = createFollowupPlan(notes);
+  assert.equal(standard.crmNote, [
+    'Meeting: Sync \\*Q3\\*',
+    'Attendees: Sam',
+    'Decisions: Keep \\[scope\\] small',
+    'Actions: send recap (owner: Sam; due: tomorrow)',
+    'Risks: None captured',
+    'Open questions: None captured'
+  ].join('\n'));
+  const compact = createFollowupPlan(notes, { crmTemplate: 'compact' });
+  assert.equal(compact.crmNote, [
+    'Meeting: Sync \\*Q3\\* — Sam',
+    'Decisions: Keep \\[scope\\] small',
+    'Actions: send recap (owner: Sam; due: tomorrow)'
+  ].join('\n'));
+});
+
+test('omits absent standard CRM action section and rejects unknown templates', () => {
+  const plan = createFollowupPlan('# Sync');
+  assert.equal(plan.crmNote, [
+    'Meeting: Sync',
+    'Attendees: Not captured',
+    'Decisions: None captured',
+    'Risks: None captured',
+    'Open questions: None captured'
+  ].join('\n'));
+  assert.throws(() => createFollowupPlan('# Sync', { crmTemplate: 'brief' }), /Unsupported CRM template: brief/);
+});
