@@ -10,7 +10,7 @@ export function createFollowupPlan(text, options = {}) {
     status: hasBlockers(safety) ? 'blocked' : 'draft',
     meeting,
     followup: buildFollowup(meeting),
-    crmNote: buildCrmNote(meeting),
+    crmNote: buildCrmNote(meeting, options.crmTemplate),
     checklist: buildChecklist(meeting, safety),
     safety
   };
@@ -23,14 +23,31 @@ function buildFollowup(meeting) {
   return `${greeting}\n\nThanks for the discussion. Here is my draft recap.\n\nDecisions:\n${decisions}\n\nActions:\n${actions}\n\nPlease reply with corrections before this is sent or logged.`;
 }
 
-function buildCrmNote(meeting) {
+const crmTemplates = new Set(['compact', 'standard']);
+
+function buildCrmNote(meeting, template = 'standard') {
+  if (!crmTemplates.has(template)) {
+    throw new Error(`Unsupported CRM template: ${template}. Expected compact or standard.`);
+  }
+  if (template === 'compact') {
+    return [
+      `Meeting: ${escapeMarkdown(meeting.title)} — ${meeting.attendees.map(escapeMarkdown).join(', ') || 'Not captured'}`,
+      `Decisions: ${meeting.decisions.map(escapeMarkdown).join('; ') || 'None captured'}`,
+      `Actions: ${meeting.actions.map(action => `${escapeMarkdown(action.task)} (owner: ${escapeMarkdown(action.owner || 'unassigned')}; due: ${escapeMarkdown(action.due || 'unscheduled')})`).join('; ') || 'None captured'}`
+    ].join('\n');
+  }
   return [
-    `Meeting: ${meeting.title}`,
-    `Attendees: ${meeting.attendees.join(', ') || 'Not captured'}`,
-    `Decisions: ${meeting.decisions.join('; ') || 'None captured'}`,
-    `Risks: ${meeting.risks.join('; ') || 'None captured'}`,
-    `Open questions: ${meeting.questions.join('; ') || 'None captured'}`
+    `Meeting: ${escapeMarkdown(meeting.title)}`,
+    `Attendees: ${meeting.attendees.map(escapeMarkdown).join(', ') || 'Not captured'}`,
+    `Decisions: ${meeting.decisions.map(escapeMarkdown).join('; ') || 'None captured'}`,
+    ...(meeting.actions.length ? [`Actions: ${meeting.actions.map(action => `${escapeMarkdown(action.task)} (owner: ${escapeMarkdown(action.owner || 'unassigned')}; due: ${escapeMarkdown(action.due || 'unscheduled')})`).join('; ')}`] : []),
+    `Risks: ${meeting.risks.map(escapeMarkdown).join('; ') || 'None captured'}`,
+    `Open questions: ${meeting.questions.map(escapeMarkdown).join('; ') || 'None captured'}`
   ].join('\n');
+}
+
+function escapeMarkdown(value) {
+  return String(value).replace(/([\\`*_{}[\]()#+.!|>-])/g, '\\$1');
 }
 
 function buildChecklist(meeting, safety) {

@@ -42,6 +42,18 @@ test('rejects missing and unsupported format values', () => {
   assert.equal(unsupported.stderr, 'Unsupported format "yaml". Expected json, md, or calendar.\n');
 });
 
+test('rejects unknown CRM template names and accepts compact selection', () => {
+  const unsupported = runCli('plan', '--input', 'fixtures/customer-sync.md', '--crm-template', 'brief');
+  assert.equal(unsupported.status, 2);
+  assert.equal(unsupported.stdout, '');
+  assert.equal(unsupported.stderr, 'Unsupported CRM template "brief". Expected compact or standard.\n');
+
+  const compact = runCli('plan', '--input', 'fixtures/customer-sync.md', '--crm-template', 'compact');
+  assert.equal(compact.status, 0);
+  assert.match(JSON.parse(compact.stdout).crmNote, /^Meeting: Customer Sync — Mina, Jay, Omar\nDecisions:/);
+  assert.doesNotMatch(JSON.parse(compact.stdout).crmNote, /Risks:|Open questions:/);
+});
+
 test('rejects unknown options and stray positional arguments without plan output', () => {
   for (const args of [
     ['plan', '--input', 'fixtures/customer-sync.md', '--bogus', 'value'],

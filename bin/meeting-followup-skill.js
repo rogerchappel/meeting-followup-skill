@@ -10,7 +10,7 @@ const failUsage = message => {
 };
 const parseOptions = values => {
   const options = new Map();
-  const knownOptions = new Set(['--input', '--format']);
+  const knownOptions = new Set(['--input', '--format', '--crm-template']);
 
   for (let index = 0; index < values.length; index += 1) {
     const name = values[index];
@@ -36,7 +36,7 @@ const parseOptions = values => {
 };
 
 if (command === 'help' || args.includes('--help')) {
-  console.log('Usage: meeting-followup-skill plan --input notes.md [--format json|md|calendar]');
+  console.log('Usage: meeting-followup-skill plan --input notes.md [--format json|md|calendar] [--crm-template compact|standard]');
   process.exit(0);
 }
 
@@ -64,7 +64,17 @@ try {
   process.exit(3);
 }
 
-const plan = createFollowupPlan(text);
+const crmTemplate = options.get('--crm-template') || 'standard';
+if (crmTemplate !== 'compact' && crmTemplate !== 'standard') {
+  failUsage(`Unsupported CRM template "${crmTemplate}". Expected compact or standard.`);
+}
+
+let plan;
+try {
+  plan = createFollowupPlan(text, { crmTemplate });
+} catch (error) {
+  failUsage(error.message);
+}
 if (command === 'validate') {
   const blockers = plan.safety.filter(f => f.level === 'blocker');
   console.log(JSON.stringify({ status: blockers.length ? 'blocked' : 'ok', findings: plan.safety }, null, 2));
