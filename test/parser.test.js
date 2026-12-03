@@ -22,6 +22,11 @@ test('preserves task wording that merely contains due', () => {
   assert.deepEqual(meeting.actions, [{ owner: 'Mina', task: 'complete due diligence report', due: null }]);
 });
 
+test('does not treat overdue as an explicit due label', () => {
+  const meeting = parseMeetingNotes('# Sync\n## Actions\n- Mina: follow up overdue: tomorrow');
+  assert.deepEqual(meeting.actions, [{ owner: 'Mina', task: 'follow up overdue: tomorrow', due: null }]);
+});
+
 test('removes only the recognized due clause from task wording', () => {
   const meeting = parseMeetingNotes('# Sync\n## Actions\n- Mina: send recap due tomorrow after legal approval');
   assert.deepEqual(meeting.actions, [{ owner: 'Mina', task: 'send recap after legal approval', due: 'tomorrow' }]);

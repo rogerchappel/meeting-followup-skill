@@ -77,7 +77,7 @@ function stripLabel(line, terms) {
 
 function cleanBullet(value) { return String(value || '').replace(/^[-*]\s*/, '').trim(); }
 
-const DUE_PATTERN = /\bdue[: ]+(\d{4}-\d{2}-\d{2}|next week|tomorrow|today)\b/i;
+const DUE_PATTERN = /(?<![\p{L}\p{N}_])due[: ]+(\d{4}-\d{2}-\d{2}|next week|tomorrow|today)\b/iu;
 
 export function parseAction(line) {
   const text = cleanBullet(String(line).replace(/^- \[[ xX]\]\s*/, '').replace(/^action:/i, ''));
