@@ -11,3 +11,7 @@ Commands passed locally:
 - bash scripts/validate.sh
 
 Smoke output was written to /tmp/meeting-followup-skill-smoke.md during validation.
+
+## Runtime support
+
+See [Node.js support](NODE_SUPPORT.md) for the package engine minimum, CI compatibility matrix, and local verification commands.
