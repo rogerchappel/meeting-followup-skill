@@ -170,6 +170,30 @@ test('parses checked and unchecked checklist bullets inside documented action se
   ]);
 });
 
+test('keeps recognized first headings as sections with an untitled meeting title', () => {
+  for (const [heading, key, expected] of [
+    ['Attendees', 'attendees', ['Mina']],
+    ['Participants', 'attendees', ['Mina']],
+    ['Decision', 'decisions', ['Ship it']],
+    ['Decisions', 'decisions', ['Ship it']],
+    ['Key Decisions', 'decisions', ['Ship it']],
+    ['Risk', 'risks', ['Schedule may slip']],
+    ['Risks', 'risks', ['Schedule may slip']],
+    ['Key Risks', 'risks', ['Schedule may slip']],
+    ['Question', 'questions', ['Who signs off?']],
+    ['Questions', 'questions', ['Who signs off?']],
+    ['Open Questions', 'questions', ['Who signs off?']],
+    ['Action', 'actions', [{ owner: null, task: 'Send recap', due: null }]],
+    ['Actions', 'actions', [{ owner: null, task: 'Send recap', due: null }]],
+    ['Action Items', 'actions', [{ owner: null, task: 'Send recap', due: null }]]
+  ]) {
+    const content = key === 'attendees' ? '- Mina' : key === 'decisions' ? '- Ship it' : key === 'risks' ? '- Schedule may slip' : key === 'questions' ? '- Who signs off?' : '- Send recap';
+    const meeting = parseMeetingNotes(`# ${heading}\n${content}`);
+    assert.equal(meeting.title, 'Untitled meeting', heading);
+    assert.deepEqual(meeting[key], expected, heading);
+  }
+});
+
 test('routes every documented meeting section heading', () => {
   const meeting = parseMeetingNotes(`# Review
 ## Decision
