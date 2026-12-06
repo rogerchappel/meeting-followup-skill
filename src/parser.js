@@ -17,7 +17,8 @@ export function parseMeetingNotes(text, options = {}) {
     const heading = line.match(/^#{1,6}(?:[ \t]+|$)(.*)$/);
     if (heading) {
       const label = heading[1].replace(/[ \t]+#+[ \t]*$/, '').trim();
-      if (meeting.title === 'Untitled meeting') meeting.title = label;
+      const sectionHeadings = Object.values(vocabulary).flat();
+      if (meeting.title === 'Untitled meeting' && !sectionHeadings.includes(label.toLocaleLowerCase('en-US'))) meeting.title = label;
       section = label.toLocaleLowerCase('en-US');
       continue;
     }
