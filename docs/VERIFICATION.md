@@ -1,17 +1,16 @@
 # Verification Record
 
-Run at: 2026-06-11 10:03 Australia/Brisbane cron lane
+Run from a clean checkout with Node.js 20 or newer:
 
-Commands passed locally:
+```sh
+npm ci
+npm test
+npm run check
+npm run build
+npm run smoke
+npm run package:smoke
+```
 
-- npm test
-- npm run check
-- npm run build
-- npm run smoke
-- bash scripts/validate.sh
-
-Smoke output was written to /tmp/meeting-followup-skill-smoke.md during validation.
-
-## Runtime support
-
-See [Node.js support](NODE_SUPPORT.md) for the package engine minimum, CI compatibility matrix, and local verification commands.
+The CI workflow runs `npm ci` followed by `npm run release:check`, which covers
+`npm run check`, `npm test`, `npm run build`, `npm run smoke`, and
+`npm run package:smoke`.
