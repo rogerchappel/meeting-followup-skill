@@ -107,3 +107,12 @@ test('omits absent standard CRM action section and rejects unknown templates', (
   ].join('\n'));
   assert.throws(() => createFollowupPlan('# Sync', { crmTemplate: 'brief' }), /Unsupported CRM template: brief/);
 });
+
+test('compact CRM template keeps explicit empty-section labels', () => {
+  const plan = createFollowupPlan('# Empty Sync', { crmTemplate: 'compact' });
+  assert.equal(plan.crmNote, [
+    'Meeting: Empty Sync — Not captured',
+    'Decisions: None captured',
+    'Actions: None captured'
+  ].join('\n'));
+});
