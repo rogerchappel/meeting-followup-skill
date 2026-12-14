@@ -27,7 +27,7 @@ export function parseMeetingNotes(text, options = {}) {
       meeting.attendees.push(...line.slice(attendeeLabel.length + 1).split(/[,;]/).map(x => x.trim()).filter(Boolean));
       continue;
     }
-    if (matchesSection(section, vocabulary.attendees) && /^[-*]\s+/.test(line)) meeting.attendees.push(cleanBullet(line));
+    if (matchesSection(section, vocabulary.attendees) && isMarkdownBullet(line)) meeting.attendees.push(cleanBullet(line));
     else if (matchesLabel(line, vocabulary.decisions) || (matchesSection(section, vocabulary.decisions) && isMarkdownBullet(line))) meeting.decisions.push(cleanBullet(stripLabel(line, vocabulary.decisions)));
     else if (matchesLabel(line, vocabulary.risks) || (matchesSection(section, vocabulary.risks) && isMarkdownBullet(line))) meeting.risks.push(cleanBullet(stripLabel(line, vocabulary.risks)));
     else if (matchesLabel(line, vocabulary.questions) || (matchesSection(section, vocabulary.questions) && isMarkdownBullet(line))) meeting.questions.push(cleanBullet(stripLabel(line, vocabulary.questions)));
@@ -39,7 +39,7 @@ export function parseMeetingNotes(text, options = {}) {
 }
 
 function isMarkdownBullet(line) {
-  return /^[-*]\s+/.test(line);
+  return /^[-*+]\s+/.test(line);
 }
 
 function deduplicateAttendees(attendees) {
@@ -76,7 +76,7 @@ function stripLabel(line, terms) {
   return label ? line.slice(label.length + 1) : line;
 }
 
-function cleanBullet(value) { return String(value || '').replace(/^[-*]\s*/, '').trim(); }
+function cleanBullet(value) { return String(value || '').replace(/^[-*+]\s*/, '').trim(); }
 
 const DUE_PATTERN = /(?<![\p{L}\p{N}_])due[: ]+(\d{4}-\d{2}-\d{2}|next week|tomorrow|today)\b/iu;
 
