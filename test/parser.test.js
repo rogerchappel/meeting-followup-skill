@@ -170,6 +170,28 @@ test('parses checked and unchecked checklist bullets inside documented action se
   ]);
 });
 
+test('parses plus-prefixed CommonMark bullets in supported sections', () => {
+  const meeting = parseMeetingNotes(`# Sync
+## Attendees
++ Mina
+## Decisions
++ Ship it
+## Risks
++ Schedule may slip
+## Questions
++ Who signs off?
+## Actions
++ Jay: send recap due tomorrow
+`);
+
+  assert.deepEqual(meeting.attendees, ['Mina']);
+  assert.deepEqual(meeting.decisions, ['Ship it']);
+  assert.deepEqual(meeting.risks, ['Schedule may slip']);
+  assert.deepEqual(meeting.questions, ['Who signs off?']);
+  assert.deepEqual(meeting.actions, [{ owner: 'Jay', task: 'send recap', due: 'tomorrow' }]);
+  assert.deepEqual(meeting.notes, []);
+});
+
 test('keeps recognized first headings as sections with an untitled meeting title', () => {
   for (const [heading, key, expected] of [
     ['Attendees', 'attendees', ['Mina']],
